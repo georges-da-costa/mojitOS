@@ -187,18 +187,28 @@ int main(int argc, char **argv)
 
     for(int pos=0; pos < argc-1; pos++) {
       if(strcmp("--", save[pos]) == 0) {
-	application = &argv[pos+1];
-	signal(17, flush);
-	break;
+        application = &argv[pos+1];
+        signal(17, flush);
+        break;
       }
     }
 
-    int nb_sensors = moj_init(save);
+    int *ERROR;
+    int init = 0;
+    ERROR = &init;
+    int nb_sensors = moj_init(save, ERROR);
     free(save);
+
+    if (*ERROR == 1) {
+      perror("Unknown counter or flag\n");
+	    exit(EXIT_FAILURE);
+    }
+
     
+
     if (argc == 1) {
-        usage(argv[0]);
-	exit(EXIT_FAILURE);
+      usage(argv[0]);
+	    exit(EXIT_FAILURE);
     }
 
     if (argc == 2 && strcmp(argv[1], "--dump-opts") == 0) {
