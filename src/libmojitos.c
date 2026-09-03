@@ -87,16 +87,15 @@ int moj_init(char **argv, int *ERROR) {
 
   while ((opt = optparse_long(&options, _moj_opts, NULL)) != -1) {
     if (Verbose == 1){
-      printf("# Wanted sensor(s) %s - opt: %d\n", options.optarg, opt);
+      printf("\n# Wanted sensor(s) %s - opt: %d\n", options.optarg, opt);
     }
   
-    //int ismatch = 0;
     ismatch = 0;
     int opt_idx = 0;
 
     for (int s_idx = 0; s_idx < NB_SENSOR && !ismatch; s_idx++) {
     if (Verbose == 1){
-      printf("## Loop number %d - sensors[s_idx].nb_opt %d\n", s_idx, sensors[s_idx].nb_opt);
+      printf("## Loop number %d - sensors[s_idx].nb_opt %d - name %s\n", s_idx, sensors[s_idx].nb_opt,  _moj_opts[opt_idx].longname);
     }
       
       for (int j = 0; j < sensors[s_idx].nb_opt; j++) {
@@ -112,10 +111,10 @@ int moj_init(char **argv, int *ERROR) {
           if (_moj_opts[opt_idx].fn != NULL) {
             (void) _moj_opts[opt_idx].fn(NULL, 0);
             ismatch = 1;
-            //printf("First condition\n");
+            if (Verbose) {printf("First condition\n");}
             break;
           } else {
-            //printf("Second condition %d found %s wanted %s\n", s_idx, _moj_opts[opt_idx].longname, options.optarg);
+            if (Verbose) {printf("Second condition %d found %s wanted %s\n", s_idx, _moj_opts[opt_idx].longname, options.optarg);}
             add_source(&sensors[s_idx], options.optarg);
             ismatch = 1;
             break;
@@ -126,11 +125,6 @@ int moj_init(char **argv, int *ERROR) {
     }
      if (Verbose == 1){
     printf("Is matched? %d - n_tested_sensors %d - n_sensors %d\n", ismatch, n_tested_sensors, nb_sensors);}
-  }
-  if (ismatch == 0 ){
-    if (Verbose){
-      printf("ERROR - no match lately\n");}
-    *ERROR = 1;
   }
 
   if (nb_sensors == 0 ){
