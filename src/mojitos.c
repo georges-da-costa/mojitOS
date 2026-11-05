@@ -66,6 +66,13 @@ Optparse opts[NB_OPT + 1] = {
         .usage_msg = "enable overhead statistics (nanoseconds).",
 	.fn = NULL,
     },
+    {
+        .longname = "strict", .shortname = 'z', .argtype = OPTPARSE_NONE,
+        .usage_arg = NULL,
+        .usage_msg = "strict mode, stops with error if an unkown sensor is requested.",
+	.fn = NULL,
+    },
+
 };
 
 void _dumpopts(Optparse *opt, size_t nb)
@@ -147,7 +154,8 @@ int main(int argc, char **argv)
     int frequency = 1;
     char **application = NULL;
     int stat_mode = -1;
- 
+    int strict_mode = -1;
+    
     output = stdout;
 
     atexit(flushexit);
@@ -177,6 +185,9 @@ int main(int argc, char **argv)
         case 's':
             stat_mode = 0;
             break;
+        case 'z':
+            strict_mode = 0;
+            break;
         case 'o':
 	  output_option = options.optarg;
             break;
@@ -193,18 +204,9 @@ int main(int argc, char **argv)
       }
     }
 
-    int *ERROR;
-    int init = 0;
-    ERROR = &init;
-    int nb_sensors = moj_init(save, ERROR);
+    int error = 0;
+    int nb_sensors = moj_init(save, &error);
     free(save);
-
-    if (*ERROR == 1) {
-      perror("Unknown counter or flag\n");
-	    exit(EXIT_FAILURE);
-    }
-
-    
 
     if (argc == 1) {
       usage(argv[0]);
@@ -214,6 +216,11 @@ int main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "--dump-opts") == 0) {
         dumpopts(opts, NB_OPT, nb_defined_options);
         exit(EXIT_SUCCESS);
+    }
+
+    if (strict_mode==0 && error == 1) {
+      perror("Unknown counter or flag\n");
+	    exit(EXIT_FAILURE);
     }
 
     setvbuf(output, NULL, _IONBF, BUFSIZ);
