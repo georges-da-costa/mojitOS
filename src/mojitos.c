@@ -146,6 +146,7 @@ void flushexit(void)
   moj_clean();
 }
 
+
 int main(int argc, char **argv)
 {
     int total_time = 1;
@@ -161,10 +162,12 @@ int main(int argc, char **argv)
     signal(SIGTERM, flush);
     signal(SIGINT, flush);
 
+    char **save = (char**) malloc((argc+1)*sizeof(char*));
+    memcpy(save, argv, (argc+1)*sizeof(char*));
+    
     int opt;
     struct optparse options;
     optparse_init(&options, argv);
-    options.permute = 0;
 
     while ((opt = optparse_long(&options, opts, NULL)) != -1 && application == NULL) {
         switch (opt) {
@@ -194,7 +197,7 @@ int main(int argc, char **argv)
     }
 
     for(int pos=0; pos < argc-1; pos++) {
-      if(strcmp("--", argv[pos]) == 0) {
+      if(strcmp("--", save[pos]) == 0) {
         application = &argv[pos+1];
         signal(17, flush);
         break;
@@ -202,7 +205,8 @@ int main(int argc, char **argv)
     }
 
     int error = 0;
-    int nb_sensors = moj_init(argv, &error);
+    int nb_sensors = moj_init(save, &error);
+    free(save);
 
     if (argc == 1) {
       usage(argv[0]);
