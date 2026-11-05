@@ -43,7 +43,7 @@ void **states = NULL;
 getter_t *getter = NULL;
 cleaner_t *cleaner = NULL;
 
-void add_source(Sensor *cpt, char *arg)
+void add_source(Sensor *cpt, char *arg, int*ERROR)
 {
     nb_sources++;
     initializer_t init = cpt->init;
@@ -57,6 +57,7 @@ void add_source(Sensor *cpt, char *arg)
     if (nb == 0) {
         nb_sources--;
         states = (void**) realloc(states, nb_sources * sizeof(void *));
+	*ERROR = 1;
         return;
     }
 
@@ -115,7 +116,7 @@ int moj_init(char **argv, int *ERROR) {
             break;
           } else {
             if (Verbose) {printf("Second condition %d found %s wanted %s\n", s_idx, _moj_opts[opt_idx].longname, options.optarg);}
-            add_source(&sensors[s_idx], options.optarg);
+            add_source(&sensors[s_idx], options.optarg, ERROR);
             ismatch = 1;
             break;
           }
