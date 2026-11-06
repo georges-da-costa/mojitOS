@@ -101,7 +101,7 @@ debug: CFLAGS = $(CPPFLAGS) -DDEBUG -g -Og
 debug: $(BIN)
 
 tests: $(OBJ_DIR)/util.o $(OBJ_DIR)/info_reader.o
-	$(CC) $(CPPFLAGS) $(OBJ_DIR)/util.o $(OBJ_DIR)/info_reader.o $(TESTS_DIR)/main.c  -o $(TESTS_DIR)/run
+	$(CC) -Werror $(CPPFLAGS) $(OBJ_DIR)/util.o $(OBJ_DIR)/info_reader.o $(TESTS_DIR)/main.c  -o $(TESTS_DIR)/run
 	$(TESTS_DIR)/run
 
 format:
@@ -144,6 +144,7 @@ endif
 uninstall:
 	rm -f $(PREFIX)/bin/$(BIN)
 	rm -f $(PREFIX)/bin/$(BINP)
+	rm -f $(PREFIX)/lib/libmojitos.so
 	rm -f $(PREFIX)/share/man/man1/$(BIN).1
 	rm -f $(PREFIX)/include/libmojitos.h
 
