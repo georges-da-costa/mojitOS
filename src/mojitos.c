@@ -40,7 +40,7 @@ typedef struct optparse_long Optparse;
 
 #include "manager.h"
 
-#define NB_OPT 4
+#define NB_OPT 5
 Optparse opts[NB_OPT + 1] = {
     {
         .longname = "freq", .shortname = 'f', .argtype = OPTPARSE_REQUIRED,
