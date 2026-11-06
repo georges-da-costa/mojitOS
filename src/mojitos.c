@@ -40,8 +40,7 @@ typedef struct optparse_long Optparse;
 
 #include "manager.h"
 
-#define NB_OPT 5
-Optparse opts[NB_OPT + 1] = {
+Optparse opts[] = {
     {
         .longname = "freq", .shortname = 'f', .argtype = OPTPARSE_REQUIRED,
         .usage_arg = "<freq>",
@@ -72,8 +71,8 @@ Optparse opts[NB_OPT + 1] = {
         .usage_msg = "strict mode, stops with error if an unkown sensor is requested.",
 	.fn = NULL,
     },
-
 };
+#define NB_OPT (sizeof(opts)/sizeof(Optparse))
 
 void _dumpopts(Optparse *opt, size_t nb)
 {
