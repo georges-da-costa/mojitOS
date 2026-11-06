@@ -45,21 +45,20 @@ cleaner_t *cleaner = NULL;
 
 void add_source(Sensor *cpt, char *arg, int*ERROR)
 {
-    nb_sources++;
     initializer_t init = cpt->init;
     labeler_t labeler = cpt->label;
     getter_t get = cpt->get;
     cleaner_t clean = cpt->clean;
 
-    states = (void**) realloc(states, nb_sources * sizeof(void *));
-    int nb = init(arg, &states[nb_sources - 1]);
+    states = (void**) realloc(states, (nb_sources+1) * sizeof(void *));
+    int nb = init(arg, &states[nb_sources]);
 
     if (nb == 0) {
-        nb_sources--;
         states = (void**) realloc(states, nb_sources * sizeof(void *));
 	*ERROR = 1;
         return;
     }
+    nb_sources++;
 
     getter = (getter_t*) realloc(getter, nb_sources * sizeof(void *));
     getter[nb_sources - 1] = get;
