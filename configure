@@ -29,7 +29,7 @@ debug=0
 target_hdr=src/sensors.h
 target_mk=sensors.mk
 
-nonsensor='counters_option|memory_option|sensors|util'
+nonsensor='counters_option|memory_option|sensors|util|manager|libmojitos'
 
 hdr_blacklist=$nonsensor
 hdr_whitelist=''

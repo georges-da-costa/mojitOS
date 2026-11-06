@@ -19,49 +19,51 @@ OPTIONS:
 	specify a log file for MojitO/S or a port number for prometeus_mojitO/S.
 -s|--overhead-stats
 	enable overhead statistics (nanoseconds).
+-z|--strict
+	strict mode, stops with error if an unkown sensor is requested.
 
 ```
-
-If a command is provided, mojitos will start the command with its arguments and will stop either when it finishes or when the timer is reached.
 
 The following is an exhaustive list of all the sensors (it is very likely
 that one will not have all the sensors activated in his build):
 ```bash
 SENSORS:
--r|--amd-rapl
-	AMD RAPL (micro-joules)
--p|--perf-list <perf_list>
-	performance counters
-	perf_list is a coma separated list of performance counters.
-	Ex: instructions,cache_misses
--l|--list
-	list the available performance counters and quit
--i|--monitor-infiniband <infiniband_path>
-	infiniband monitoring (if infiniband_path is X, tries to detect it automatically)
--u|--sysload
-	system load
--d|--net-dev <net_dev>
-	network monitoring (if network_device is X, tries to detect it automatically)
--n|--nvidia-gpu
-	provides basic gpu information [clocks, memory, utilization, power, temperature].
--r|--intel-rapl
-	INTEL RAPL (micro-joules)
 -c|--cpu-temp
 	processor temperature
--m|--memory
-	Retrieves information about the memory via the syscall 'sysinfo(2)'.
+-r|--intel-rapl
+	INTEL RAPL (micro-joules)
+-n|--nvidia-gpu
+	provides basic gpu information [clocks, memory, utilization, power, temperature].
+-d|--net-dev <net_dev>
+	network monitoring (if network_device is X, tries to detect it automatically)
 -M|--memory-counters <memory_list>
 	memory counters
 	memory_list is a coma separated list of memory counters.
 	Ex: Zswap,Zswapped
 -L|--memory-list
 	list the available memory counters and quit
+-m|--memory
+	Retrieves information about the memory via the syscall 'sysinfo(2)'.
+-u|--sysload
+	system load
 -k|--likwid <perf_list>
 	performance counters
 	perf_list is a coma separated list of performance counters with associated register.
 	Ex: FP_ARITH_INST_RETIRED_128B_PACKED_DOUBLE:PMC0,FP_ARITH_INST_RETIRED_SCALAR_DOUBLE:PMC1
 -w|--list-likwid
 	list the available performance counters and quit
+-i|--monitor-infiniband <infiniband_path>
+	infiniband monitoring (if infiniband_path is X, tries to detect it automatically)
+-a|--disk
+	system disk/storage
+-p|--perf-list <perf_list>
+	performance counters
+	perf_list is a coma separated list of performance counters.
+	Ex: instructions,cache_misses
+-l|--list
+	list the available performance counters and quit
+-r|--amd-rapl
+	AMD RAPL (micro-joules)
 ```
 
 ## Installation Instructions
