@@ -71,8 +71,9 @@ Optparse opts[] = {
         .usage_msg = "strict mode, stops with error if an unkown sensor is requested.",
 	.fn = NULL,
     },
+    { .longname = NULL, .shortname = 0 },
 };
-#define NB_OPT (sizeof(opts)/sizeof(Optparse)+1)
+#define NB_OPT (sizeof(opts)/sizeof(Optparse)-1)
 
 void _dumpopts(Optparse *opt, size_t nb)
 {
