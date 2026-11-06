@@ -70,7 +70,7 @@ while IFS= read line; do
             		"$result_id_str"
             	printf ' .perf_type = %s,' \
             		"$mode"
-            	printf ' .perf_key = %s | (%s >> 8) | (%s >> 16)' \
+            	printf ' .perf_key = %s | (%s << 8) | (%s << 16)' \
             		"$perf_name" \
             		"$op_id_name" \
             		"$result_id_name"
