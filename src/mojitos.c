@@ -172,6 +172,10 @@ int main(int argc, char **argv)
         switch (opt) {
         case 'f':
             frequency = atoi(options.optarg);
+	    if (frequency == 0 || frequency > 1000000) {
+		printf("Frequency 0 or > 1000000 cannot be reached\n");
+		exit(EXIT_FAILURE);
+	    }
             break;
         case 't':
             total_time = atoi(options.optarg);
