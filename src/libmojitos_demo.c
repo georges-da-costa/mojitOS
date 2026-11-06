@@ -17,9 +17,10 @@ The last one comes from the options
 
 int main(int argc, char **argv)
 {
-  int n = moj_init(argv);
+  int error=0;
+  int n = moj_init(argv, &error);
 
-  if(argc==1 || n <= 0) {
+  if(argc==1 || n <= 0 || error == 1) {
       printf("Usage\n");
       exit(0);
   }
