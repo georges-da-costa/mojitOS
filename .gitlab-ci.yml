@@ -64,7 +64,7 @@ job-build-prometheus:
 job-build-clang:
   stage: build
   script:
-    - apk add make clang binutils musl-dev linux-headers
+    - apk add make clang gcc musl-dev linux-headers
     - ./configure
     - sed -i "s/CC = gcc/CC = clang/" makefile
     - make
