@@ -40,8 +40,7 @@ typedef struct optparse_long Optparse;
 
 #include "manager.h"
 
-#define NB_OPT 4
-Optparse opts[NB_OPT + 1] = {
+Optparse opts[] = {
     {
         .longname = "freq", .shortname = 'f', .argtype = OPTPARSE_REQUIRED,
         .usage_arg = "<freq>",
@@ -66,7 +65,15 @@ Optparse opts[NB_OPT + 1] = {
         .usage_msg = "enable overhead statistics (nanoseconds).",
 	.fn = NULL,
     },
+    {
+        .longname = "strict", .shortname = 'z', .argtype = OPTPARSE_NONE,
+        .usage_arg = NULL,
+        .usage_msg = "strict mode, stops with error if an unkown sensor is requested.",
+	.fn = NULL,
+    },
+    { .longname = NULL, .shortname = 0 },
 };
+#define NB_OPT (sizeof(opts)/sizeof(Optparse)-1)
 
 void _dumpopts(Optparse *opt, size_t nb)
 {
@@ -147,7 +154,8 @@ int main(int argc, char **argv)
     int frequency = 1;
     char **application = NULL;
     int stat_mode = -1;
- 
+    int strict_mode = -1;
+    
     output = stdout;
 
     atexit(flushexit);
@@ -165,6 +173,10 @@ int main(int argc, char **argv)
         switch (opt) {
         case 'f':
             frequency = atoi(options.optarg);
+	    if (frequency <= 0 || frequency > 1000000) {
+		printf("Frequency <= 0 or > 1000000 cannot be reached\n");
+		exit(EXIT_FAILURE);
+	    }
             break;
         case 't':
             total_time = atoi(options.optarg);
@@ -177,6 +189,9 @@ int main(int argc, char **argv)
         case 's':
             stat_mode = 0;
             break;
+        case 'z':
+            strict_mode = 0;
+            break;
         case 'o':
 	  output_option = options.optarg;
             break;
@@ -187,23 +202,29 @@ int main(int argc, char **argv)
 
     for(int pos=0; pos < argc-1; pos++) {
       if(strcmp("--", save[pos]) == 0) {
-	application = &argv[pos+1];
-	signal(17, flush);
-	break;
+        application = &argv[pos+1];
+        signal(17, flush);
+        break;
       }
     }
 
-    int nb_sensors = moj_init(save);
+    int error = 0;
+    int nb_sensors = moj_init(save, &error);
     free(save);
-    
+
     if (argc == 1) {
-        usage(argv[0]);
-	exit(EXIT_FAILURE);
+      usage(argv[0]);
+	    exit(EXIT_FAILURE);
     }
 
     if (argc == 2 && strcmp(argv[1], "--dump-opts") == 0) {
         dumpopts(opts, NB_OPT, nb_defined_options);
         exit(EXIT_SUCCESS);
+    }
+
+    if (strict_mode==0 && error == 1) {
+      perror("Unknown counter or flag\n");
+	    exit(EXIT_FAILURE);
     }
 
     setvbuf(output, NULL, _IONBF, BUFSIZ);

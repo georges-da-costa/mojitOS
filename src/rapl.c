@@ -40,6 +40,10 @@ char *get_rapl_string(const char *filename)
     char *result = (char*) malloc(MAX_HEADER);
     int nb = read(fd, result, MAX_HEADER);
     close(fd);
+    if (nb < 1) {
+	free(result);
+	return NULL;
+    }
     result[nb - 1] = 0;
     return result;
 }

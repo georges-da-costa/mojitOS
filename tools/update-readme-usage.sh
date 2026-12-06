@@ -8,7 +8,7 @@ try() { "$@" || die "cannot $*"; }
 yell() { echo "$0: $*" >&2; }
 echo() { printf '%s\n' "$*"; }
 
-try ./configure.sh --all
+try ./configure --all
 try make mojitos
 usage=$(
 	./bin/mojitos |

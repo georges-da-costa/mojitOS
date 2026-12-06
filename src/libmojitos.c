@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <assert.h>
 
+#include <stdio.h>
+
 #define OPTPARSE_IMPLEMENTATION
 #define OPTPARSE_API static
 #include "optparse.h"
@@ -41,22 +43,22 @@ void **states = NULL;
 getter_t *getter = NULL;
 cleaner_t *cleaner = NULL;
 
-void add_source(Sensor *cpt, char *arg)
+void add_source(Sensor *cpt, char *arg, int*ERROR)
 {
-    nb_sources++;
     initializer_t init = cpt->init;
     labeler_t labeler = cpt->label;
     getter_t get = cpt->get;
     cleaner_t clean = cpt->clean;
 
-    states = (void**) realloc(states, nb_sources * sizeof(void *));
-    int nb = init(arg, &states[nb_sources - 1]);
+    states = (void**) realloc(states, (nb_sources+1) * sizeof(void *));
+    int nb = init(arg, &states[nb_sources]);
 
     if (nb == 0) {
-        nb_sources--;
         states = (void**) realloc(states, nb_sources * sizeof(void *));
+	*ERROR = 1;
         return;
     }
+    nb_sources++;
 
     getter = (getter_t*) realloc(getter, nb_sources * sizeof(void *));
     getter[nb_sources - 1] = get;
@@ -70,36 +72,73 @@ void add_source(Sensor *cpt, char *arg)
     nb_sensors += nb;
 }
 
-int moj_init(char **argv) {
+#define Verbose 0
+
+int moj_init(char **argv, int *ERROR) {
   init_sensors(_moj_opts, sensors, NB_SENSOR_OPT, 0, &nb_defined_sensors);
   nb_defined_options = NB_SENSOR_OPT;
   
   int opt;
   struct optparse options;
   optparse_init(&options, argv);
+  
+  int n_tested_sensors = 0;
+  int ismatch = 0;
 
   while ((opt = optparse_long(&options, _moj_opts, NULL)) != -1) {
-    int ismatch = 0;
+    if (Verbose == 1){
+      printf("\n# Wanted sensor(s) %s - opt: %d\n", options.optarg, opt);
+    }
+  
+    ismatch = 0;
     int opt_idx = 0;
-    for (int s_idx = 0; s_idx < NB_SENSOR && !ismatch; s_idx++) {
-      for (int j = 0; j < sensors[s_idx].nb_opt; j++) {
 
-	if (opt == _moj_opts[opt_idx].shortname) {
-	  ismatch = 1;
-	  if (_moj_opts[opt_idx].fn != NULL) {
-	    (void) _moj_opts[opt_idx].fn(NULL, 0);
-	  } else {
-	    add_source(&sensors[s_idx], options.optarg);
-	  }
-	  break;
-	}
-	opt_idx++;
+    for (int s_idx = 0; s_idx < NB_SENSOR && !ismatch; s_idx++) {
+    if (Verbose == 1){
+      printf("## Loop number %d - sensors[s_idx].nb_opt %d - name %s\n", s_idx, sensors[s_idx].nb_opt,  _moj_opts[opt_idx].longname);
+    }
+      
+      for (int j = 0; j < sensors[s_idx].nb_opt; j++) {
+          if (Verbose == 1){
+            printf("Current sensor %d - %s - %s\n", _moj_opts[opt_idx].shortname, _moj_opts[opt_idx].longname, options.optarg);
+          }
+        n_tested_sensors ++; 
+        
+        if (opt == _moj_opts[opt_idx].shortname) {
+          if (Verbose){
+            printf("%s %s\n", _moj_opts[opt_idx].longname, options.optarg);}
+          
+          if (_moj_opts[opt_idx].fn != NULL) {
+            (void) _moj_opts[opt_idx].fn(NULL, 0);
+            ismatch = 1;
+            if (Verbose) {printf("First condition\n");}
+            break;
+          } else {
+            if (Verbose) {printf("Second condition %d found %s wanted %s\n", s_idx, _moj_opts[opt_idx].longname, options.optarg);}
+            add_source(&sensors[s_idx], options.optarg, ERROR);
+            ismatch = 1;
+            break;
+          }
+	      }
+        opt_idx++;
       }
     }
+     if (Verbose == 1){
+    printf("Is matched? %d - n_tested_sensors %d - n_sensors %d\n", ismatch, n_tested_sensors, nb_sensors);}
   }
+
+  if (nb_sensors == 0 ){
+    if (Verbose){
+      printf("ERROR - no sensor\n");}      
+    *ERROR = 1;
+  }
+
+  if (Verbose == 1){
+  printf("Nb sensors: %d\n", nb_sensors);}
 
   return nb_sensors;
 }
+
 
 void moj_clean(void) {
     for (unsigned int i = 0; i < nb_sources; i++) {

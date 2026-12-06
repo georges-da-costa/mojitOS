@@ -35,14 +35,15 @@ uint64_t modulo_substraction_bound(const uint64_t lhs, const uint64_t rhs, const
 }
 
 char* read_int(char* ptr, uint64_t *val) {
+    *val = 0;
+    if (ptr == NULL)
+	return ptr;
     while (*ptr > '9' || *ptr < '0')
         ptr++;
 
-    *val = 0;
     while (*ptr <= '9' && *ptr >= '0') {
 	*val = *val * 10 + (*ptr - '0');
 	ptr++;
     }
     return ptr;	    
-
 }
