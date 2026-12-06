@@ -76,11 +76,11 @@ unsigned int init_infiniband(char *infi_path, void **ptr)
         infi_path = res.gl_pathv[0];
     }
 
-    char *filenames[] = {"%s/port_rcv_packets",
-                         "%s/port_rcv_data",
-                         "%s/port_xmit_packets",
-                         "%s/port_xmit_data"
-                        };
+    const char *filenames[] = {"%s/port_rcv_packets",
+                               "%s/port_rcv_data",
+                               "%s/port_xmit_packets",
+                               "%s/port_xmit_data"
+                              };
 
     Infiniband *state = (Infiniband *) malloc(sizeof(Infiniband));
 
@@ -124,7 +124,7 @@ void clean_infiniband(void *ptr)
     free(state);
 }
 
-char *_labels_infiniband[NB_SENSOR] = {"irxp", "irxb", "itxp", "itxb"};
+const char *_labels_infiniband[NB_SENSOR] = {"irxp", "irxb", "itxp", "itxb"};
 void label_infiniband(const char **labels, void *none)
 {
     UNUSED(none);

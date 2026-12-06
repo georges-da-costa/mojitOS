@@ -7,7 +7,7 @@ linux_include=/usr/include/linux/perf_event.h
 
 echo '
 typedef struct CounterOption{
-    char *name;
+    const char *name;
     __u32 perf_type;
     __u64 perf_key;
 } CounterOption;

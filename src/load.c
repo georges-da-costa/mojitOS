@@ -88,7 +88,7 @@ void clean_load(void *state)
     close(load_fid);
 }
 
-char *_labels[LOAD_VALUES_SIZE] = {
+const char *_labels[LOAD_VALUES_SIZE] = {
     "user", "nice", "system", "idle", "iowait", "irq",
     "softirq", "steal", "guest", "guest_nice"
 };

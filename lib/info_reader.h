@@ -52,8 +52,8 @@ typedef struct Parser Parser;
  * The struct containing all the necessary informations and functions to find a
  * key in a line of text
  *
- * @var key : char* : the key to be found
- * @var delimiter : char* : the delimiter between the key and the value
+ * @var key : const char* : the key to be found
+ * @var delimiter : const char* : the delimiter between the key and the value
  * @var copy : CopyAllocator*: the function to use to make a copy of the value
  * @var set : Setter*: the function to use to store the value in the storage
  */
@@ -150,8 +150,8 @@ typedef GenericPointer(CopyAllocator)(char *string);
 typedef void(Setter)(GenericPointer storage, GenericPointer value);
 
 struct KeyFinder {
-  char *key;
-  char *delimiter;
+  const char *key;
+  const char *delimiter;
 
   CopyAllocator *copy;
   Setter *set;

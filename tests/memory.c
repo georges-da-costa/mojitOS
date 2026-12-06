@@ -29,7 +29,7 @@ TFUNCTION(test_labels, {
     TEST_INT(&tested_count, &expected_count);
 
     const char *result = NULL;
-    char *expected = NULL;
+    const char *expected = NULL;
 
     expected = "totalram";
     result =  memory_labels[TOTALRAM];

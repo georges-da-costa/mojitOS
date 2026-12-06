@@ -320,7 +320,7 @@ int main()
     AmdRapl *rapl = NULL;
     unsigned int count_cpu = init_amd_rapl(NULL, (void **) &rapl);
     uint64_t results[count_cpu];
-    char *labels[count_cpu];
+    const char *labels[count_cpu];
 
     label_amd_rapl(labels, (void *) rapl);
 

@@ -254,7 +254,7 @@
     INDENTED_PRINT("|_Deferred Error : %d\n",nb_error);
 
 typedef int (Comparator) (const void *, const void *);
-typedef char *(Formatter) (char[FMT_BUFFER_SIZE], const void *);
+typedef const char *(Formatter) (char[FMT_BUFFER_SIZE], const void *);
 
 typedef struct {
     Comparator *compare;
@@ -263,15 +263,15 @@ typedef struct {
 
 // ---------------------------TEST FUNCTION
 
-int test(char *file, int line, unsigned int __indentation_level, const void *result, const void *expected, const TestInterface *interface)
+int test(const char *file, int line, unsigned int __indentation_level, const void *result, const void *expected, const TestInterface *interface)
 {
     __indentation_level += 1;
     static char buffer_result[FMT_BUFFER_SIZE];
     static char buffer_expected[FMT_BUFFER_SIZE];
     int is_equal = interface->compare(result, expected);
 
-    char *fmt_expected = interface->format(buffer_expected, expected);
-    char *fmt_result = interface->format(buffer_result, result);
+    const char *fmt_expected = interface->format(buffer_expected, expected);
+    const char *fmt_result = interface->format(buffer_result, result);
     if  (!is_equal) {
         INDENTED_PRINT("%s:%d: failed, expected <%s>, got <%s>\n", file, line, fmt_expected, fmt_result);
     }
@@ -283,8 +283,8 @@ int test(char *file, int line, unsigned int __indentation_level, const void *res
 // -- str_interface
 int str_compare(const void *ptr1, const void *ptr2)
 {
-    char *str1 = (char *) ptr1;
-    char *str2 = (char *) ptr2;
+    const char *str1 = (const char *) ptr1;
+    const char *str2 = (const char *) ptr2;
 
     if (str1 == NULL && str2 == NULL) {
         return 1;
@@ -295,11 +295,11 @@ int str_compare(const void *ptr1, const void *ptr2)
     }
 }
 
-char *str_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
+const char *str_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
 {
     UNUSED(buffer);
-    static char *str_null = "NULL";
-    char *str = (char *) ptr;
+    static const char *str_null = "NULL";
+    const char *str = (const char *) ptr;
     return str ? str : str_null;
 }
 
@@ -317,7 +317,7 @@ int bool_compare(const void *ptr1, const void *ptr2)
     return *bool1 == *bool2;
 }
 
-char *bool_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
+const char *bool_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
 {
     UNUSED(buffer);
     bool *_bool = (bool *) ptr;
@@ -338,7 +338,7 @@ int int_compare(const void *ptr1, const void *ptr2)
     return *int1 == *int2;
 }
 
-char *int_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
+const char *int_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
 {
     int *_int = (int *) ptr;
     snprintf(buffer, FMT_BUFFER_SIZE, "%d", *_int);
@@ -357,7 +357,7 @@ int ptr_compare(const void *ptr1, const void *ptr2)
     return ptr1 == ptr2;
 }
 
-char *ptr_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
+const char *ptr_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
 {
     snprintf(buffer, FMT_BUFFER_SIZE, "%p", ptr);
     return buffer;
@@ -377,7 +377,7 @@ int u64_compare(const void *ptr1, const void *ptr2)
     return *v1 == *v2;
 }
 
-char *u64_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
+const char *u64_format(char buffer[FMT_BUFFER_SIZE], const void *ptr)
 {
     uint64_t *v = (uint64_t *) ptr;
     snprintf(buffer, FMT_BUFFER_SIZE, "%"PRIu64"", *v);

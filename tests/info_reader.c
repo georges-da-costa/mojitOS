@@ -136,8 +136,8 @@ TFUNCTION(test_split_on_delimiter, {
 })
 
 TFUNCTION(test_start_with, {
-    char *prefix = NULL;
-    char *string = NULL;
+    const char *prefix = NULL;
+    const char *string = NULL;
     bool result = false;
     bool _true = true;
     bool _false = false;

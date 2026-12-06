@@ -17,7 +17,7 @@ echo '#include <inttypes.h>'
 echo '#include <info_reader.h>'
 echo
 
-echo 'static char *memory_counters[] = {'
+echo 'static const char *memory_counters[] = {'
 while read line; do
   : $((nb_counters += 1))
   echo "$line" | awk -F ':' '{printf("    \"%s\",\n", $1)}'

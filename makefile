@@ -20,7 +20,7 @@ PREFIX = /usr/local
 
 # specific flags for g++
 # CC = g++
-# CPPFLAGS = -fPIC -std=c++20 -Wall -Wno-error=write-strings -Wextra -Wpedantic -Wno-unused-function -I./lib $(NVML_IFLAGS)
+# CPPFLAGS = -fPIC -std=c++20 -Wall -Wextra -Wpedantic -Wno-unused-function -I./lib $(NVML_IFLAGS)
 
 #works also with clang
 CC = gcc

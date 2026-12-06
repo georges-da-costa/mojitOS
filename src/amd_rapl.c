@@ -47,7 +47,7 @@ struct CpuSensor {
     unsigned int package_id;
     unsigned int core_id;
 
-    char *name;
+    const char *name;
     int fd;
 
     unsigned int energy_units;
@@ -66,7 +66,7 @@ typedef struct AmdRapl AmdRapl;
 #ifdef __READ_CPUINFO__
 #define NB_KEYS 3
 
-static char *cpuinfo = "/proc/cpuinfo";
+static const char *cpuinfo = "/proc/cpuinfo";
 
 static GenericPointer uint_allocator(char *s)
 {
