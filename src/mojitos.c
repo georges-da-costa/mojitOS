@@ -71,7 +71,14 @@ Optparse opts[] = {
         .usage_msg = "strict mode, stops with error if an unkown sensor is requested.",
 	.fn = NULL,
     },
-    { .longname = NULL, .shortname = 0 },
+    {
+	.longname = NULL,
+	.shortname = 0,
+	.argtype = OPTPARSE_NONE,
+	.usage_arg = NULL,
+	.usage_msg = NULL,
+	.fn = NULL,
+    },
 };
 #define NB_OPT (sizeof(opts)/sizeof(Optparse)-1)
 
