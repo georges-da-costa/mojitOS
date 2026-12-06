@@ -298,7 +298,7 @@ void init_cpu_sensor(CpuSensor *sensor, CpuSensor *cpu_info)
 void clean_cpu_sensor(CpuSensor *sensor)
 {
     close(sensor->fd);
-    free(sensor->name);
+    free((char *)sensor->name);
 }
 
 void free_amd_rapl(AmdRapl *rapl)
