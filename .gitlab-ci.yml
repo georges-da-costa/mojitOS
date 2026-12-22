@@ -1,6 +1,7 @@
 stages:
   - build-option
   - build
+  - deploy
 
 job-build-counters:
   stage: build-option
@@ -85,5 +86,70 @@ job-build-test:
     - ./configure
     - make tests
 
+# Publishes georgesdacosta/mojitos-prometheus to Docker Hub.
+#
+# Required CI/CD variables:
+#   DOCKERHUB_USERNAME (masked)
+#   DOCKERHUB_TOKEN    (masked; read/write access token)
+# Optional:
+#   DOCKERHUB_NAMESPACE (namespace, defaults to georgesdacosta)
+#
+# Runs only for v* tags. Requires an amd64 runner with Docker-in-Docker.
+dockerhub-publish:
+  stage: deploy
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_BUILDKIT: "1"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v/'
+  resource_group: dockerhub-mojitos-prometheus
+  script:
+    - |
+      set -eu
+      : "${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME in GitLab CI/CD variables}"
+      : "${DOCKERHUB_TOKEN:?set DOCKERHUB_TOKEN in GitLab CI/CD variables}"
+      version="${CI_COMMIT_TAG#v}"
+      [ -n "$version" ] || { echo "tag must look like v<version>" >&2; exit 1; }
+      image="${DOCKERHUB_NAMESPACE:-georgesdacosta}/mojitos-prometheus"
+      major="${version%%.*}"
+      case "$version" in
+        *.*) minor="${version%.*}" ;;
+        *) minor="$major" ;;
+      esac
+      build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      attempts=0
+      until docker info >/dev/null 2>&1; do
+        attempts=$((attempts + 1))
+        if [ "$attempts" -ge 30 ]; then
+          echo "Docker-in-Docker daemon did not start" >&2
+          exit 1
+        fi
+        sleep 1
+      done
+      echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+      docker build \
+        --file Dockerfile.mojitos_prometheus \
+        --platform linux/amd64 \
+        --build-arg MOJITOS_REF="$CI_COMMIT_TAG" \
+        --build-arg MOJITOS_VERSION="$version" \
+        --build-arg VCS_REF="$CI_COMMIT_SHA" \
+        --build-arg BUILD_DATE="$build_date" \
+        --tag "$image:$version" \
+        --tag "$image:$minor" \
+        --tag "$image:$major" \
+        --tag "$image:sha-${CI_COMMIT_SHORT_SHA}" \
+        --tag "$image:latest" \
+        .
+      docker push "$image:$version"
+      docker push "$image:$minor"
+      docker push "$image:$major"
+      docker push "$image:sha-${CI_COMMIT_SHORT_SHA}"
+      docker push "$image:latest"
+
 workflow:
-  name: 'Pipeline for branch: $CI_COMMIT_BRANCH'
+  name: 'Pipeline for $CI_COMMIT_REF_NAME'
