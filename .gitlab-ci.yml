@@ -94,17 +94,12 @@ job-build-test:
 # Optional:
 #   DOCKERHUB_NAMESPACE (namespace, defaults to georgesdacosta)
 #
-# Runs only for v* tags. Requires an amd64 runner with Docker-in-Docker.
+# Runs only for v* tags. Uses Kaniko (no Docker daemon / no Docker-in-Docker).
 dockerhub-publish:
   stage: deploy
-  image: docker:27
-  services:
-    - name: docker:27-dind
-      alias: docker
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_BUILDKIT: "1"
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
   rules:
     - if: '$CI_COMMIT_TAG =~ /^v/'
   resource_group: dockerhub-mojitos-prometheus
@@ -122,34 +117,22 @@ dockerhub-publish:
         *) minor="$major" ;;
       esac
       build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-      attempts=0
-      until docker info >/dev/null 2>&1; do
-        attempts=$((attempts + 1))
-        if [ "$attempts" -ge 30 ]; then
-          echo "Docker-in-Docker daemon did not start" >&2
-          exit 1
-        fi
-        sleep 1
-      done
-      echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
-      docker build \
-        --file Dockerfile.mojitos_prometheus \
-        --platform linux/amd64 \
-        --build-arg MOJITOS_REF="$CI_COMMIT_TAG" \
-        --build-arg MOJITOS_VERSION="$version" \
-        --build-arg VCS_REF="$CI_COMMIT_SHA" \
-        --build-arg BUILD_DATE="$build_date" \
-        --tag "$image:$version" \
-        --tag "$image:$minor" \
-        --tag "$image:$major" \
-        --tag "$image:sha-${CI_COMMIT_SHORT_SHA}" \
-        --tag "$image:latest" \
-        .
-      docker push "$image:$version"
-      docker push "$image:$minor"
-      docker push "$image:$major"
-      docker push "$image:sha-${CI_COMMIT_SHORT_SHA}"
-      docker push "$image:latest"
+      auth="$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" | base64 | tr -d '\n')"
+      mkdir -p /kaniko/.docker
+      printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}\n' "$auth" > /kaniko/.docker/config.json
+      /kaniko/executor \
+        --context "$CI_PROJECT_DIR" \
+        --dockerfile "$CI_PROJECT_DIR/Dockerfile.mojitos_prometheus" \
+        --custom-platform linux/amd64 \
+        --build-arg "MOJITOS_REF=$CI_COMMIT_TAG" \
+        --build-arg "MOJITOS_VERSION=$version" \
+        --build-arg "VCS_REF=$CI_COMMIT_SHA" \
+        --build-arg "BUILD_DATE=$build_date" \
+        --destination "$image:$version" \
+        --destination "$image:$minor" \
+        --destination "$image:$major" \
+        --destination "$image:sha-${CI_COMMIT_SHORT_SHA}" \
+        --destination "$image:latest"
 
 workflow:
   name: 'Pipeline for $CI_COMMIT_REF_NAME'
